@@ -90,13 +90,13 @@ def main():
         except (RuntimeError, urllib.error.URLError, OSError) as e:
             print(f"\n{YELLOW}Error: {e}{RESET}", file=sys.stderr)
             messages.pop()
-            return
+            return False
         print()
         messages.append({"role": "assistant", "content": "".join(reply)})
+        return True
 
     if args.prompt:
-        ask(" ".join(args.prompt))
-        return
+        sys.exit(0 if ask(" ".join(args.prompt)) else 1)
 
     print(f"{BOLD}GrokBot{RESET} {DIM}(model: {model}, local via Ollama){RESET}")
     print(f"{DIM}Type /help for commands, /exit to quit.{RESET}\n")
@@ -137,9 +137,12 @@ def main():
                 if not rest:
                     print(f"{YELLOW}Usage: /save <file>{RESET}")
                 else:
-                    with open(rest, "w") as f:
-                        json.dump(messages, f, indent=2)
-                    print(f"{DIM}Saved conversation to {rest}{RESET}")
+                    try:
+                        with open(rest, "w") as f:
+                            json.dump(messages, f, indent=2)
+                        print(f"{DIM}Saved conversation to {rest}{RESET}")
+                    except OSError as e:
+                        print(f"{YELLOW}Could not save: {e}{RESET}")
             elif cmd == "/load":
                 if not rest:
                     print(f"{YELLOW}Usage: /load <file>{RESET}")
